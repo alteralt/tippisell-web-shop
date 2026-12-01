@@ -9,6 +9,14 @@ const mediaType = ref<string | null>(null)
 const objectUrl = ref<string | null>(null)
 let animation: DotLottie | null = null
 
+const repaint = (target: HTMLCanvasElement) => {
+    const context = target.getContext("2d")!
+    context.globalCompositeOperation = "source-in"
+    context.fillStyle = getComputedStyle(target).color
+    context.fillRect(0, 0, target.width, target.height)
+    context.globalCompositeOperation = "source-over"
+}
+
 watch(
     () => props.emojiId,
     async (emojiId) => {
@@ -17,7 +25,7 @@ watch(
         if (objectUrl.value) URL.revokeObjectURL(objectUrl.value)
         objectUrl.value = null
 
-        const blob = await client.getCustomEmoji(emojiId)
+        const { blob, needsRepainting } = await client.getCustomEmoji(emojiId)
         mediaType.value = blob.type
 
         if (blob.type === "application/json") {
@@ -29,6 +37,11 @@ watch(
                 loop: true,
                 renderConfig: { devicePixelRatio: window.devicePixelRatio },
             })
+            if (needsRepainting) {
+                animation.addEventListener("render", () =>
+                    repaint(canvas.value!),
+                )
+            }
             return
         }
 
