@@ -50,7 +50,7 @@
                                 <CustomEmojiImage
                                     v-if="category.icon_custom_emoji_id"
                                     :emoji-id="category.icon_custom_emoji_id"
-                                    class="mr-1 inline-block size-5 align-text-bottom"
+                                    class="mr-1 size-5 align-[-0.3em]"
                                 />
                                 {{ category.name }}
                             </td>
@@ -111,6 +111,15 @@
                                             v-if="currentProduct != null"
                                             class="w-[100px]"
                                         >
+                                            <CustomEmojiImage
+                                                v-if="
+                                                    currentProduct.icon_custom_emoji_id
+                                                "
+                                                :emoji-id="
+                                                    currentProduct.icon_custom_emoji_id
+                                                "
+                                                class="mr-1 size-5 align-[-0.3em]"
+                                            />
                                             {{ currentProduct.name }}
                                         </td>
                                     </tr>
@@ -162,6 +171,15 @@
                             >
                                 <tr>
                                     <td colspan="2">
+                                        <CustomEmojiImage
+                                            v-if="
+                                                currentProduct.icon_custom_emoji_id
+                                            "
+                                            :emoji-id="
+                                                currentProduct.icon_custom_emoji_id
+                                            "
+                                            class="mr-1 size-5 align-[-0.3em]"
+                                        />
                                         {{ currentProduct.name }}
                                     </td>
                                 </tr>

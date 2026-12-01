@@ -10,7 +10,7 @@
             <CustomEmojiImage
                 v-if="product.icon_custom_emoji_id"
                 :emoji-id="product.icon_custom_emoji_id"
-                class="mr-1 inline-block size-5 align-text-bottom"
+                class="mr-1 size-5 align-[-0.3em]"
             />
             {{ product.name }}
         </div>

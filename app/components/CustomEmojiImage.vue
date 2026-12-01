@@ -27,6 +27,7 @@ watch(
                 data: await blob.text(),
                 autoplay: true,
                 loop: true,
+                renderConfig: { devicePixelRatio: window.devicePixelRatio },
             })
             return
         }
@@ -43,14 +44,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <canvas v-if="mediaType === 'application/json'" ref="canvas" />
-    <video
-        v-else-if="mediaType === 'video/webm' && objectUrl"
-        :src="objectUrl"
-        autoplay
-        loop
-        muted
-        playsinline
-    />
-    <img v-else-if="objectUrl" :src="objectUrl" alt="" />
+    <span class="inline-flex items-center justify-center">
+        <canvas
+            v-if="mediaType === 'application/json'"
+            ref="canvas"
+            class="block size-full"
+        />
+        <video
+            v-else-if="mediaType === 'video/webm' && objectUrl"
+            :src="objectUrl"
+            class="block size-full"
+            autoplay
+            loop
+            muted
+            playsinline
+        />
+        <img
+            v-else-if="objectUrl"
+            :src="objectUrl"
+            class="block size-full"
+            alt=""
+        />
+    </span>
 </template>
