@@ -47,6 +47,11 @@
                                 colspan="4"
                                 class="border border-[#ddd] p-2 text-center align-top max-[767px]:whitespace-nowrap"
                             >
+                                <CustomEmojiImage
+                                    v-if="category.icon_custom_emoji_id"
+                                    :emoji-id="category.icon_custom_emoji_id"
+                                    class="mr-1 inline-block size-5 align-text-bottom"
+                                />
                                 {{ category.name }}
                             </td>
                         </tr>

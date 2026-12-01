@@ -12,6 +12,7 @@
         "lint:fix": "eslint . --fix && prettier --write --list-different ."
     },
     "dependencies": {
+        "@lottiefiles/dotlottie-web": "^0.83.2",
         "@nuxt/icon": "^2.6.3",
         "@nuxtjs/i18n": "^10.6.0",
         "@sentry/nuxt": "^11.15.0",

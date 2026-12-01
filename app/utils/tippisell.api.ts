@@ -80,6 +80,13 @@ class TippisellClient {
         })
     }
 
+    async getCustomEmoji(customEmojiId: string) {
+        return await $fetch<Blob>(`/api/v2/custom-emoji/${customEmojiId}`, {
+            baseURL: TIPPISELL_URL,
+            responseType: "blob",
+        })
+    }
+
     async getShopBySubdomain(subdomain: string) {
         return await this.get<Shop>(
             `/api/v2/shop/get-by-subdomain/${subdomain}`,

@@ -18,6 +18,7 @@ export interface Category {
     name: string
     description: string
     parent_id: number | null
+    icon_custom_emoji_id: string | null
 }
 
 export interface Product {
@@ -31,6 +32,7 @@ export interface Product {
     max_buy: number
     is_infinitely: boolean
     count_positions: number | null
+    icon_custom_emoji_id: string | null
 }
 
 export interface User {

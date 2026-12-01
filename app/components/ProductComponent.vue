@@ -7,6 +7,11 @@
         <div
             class="table-cell max-w-[385px] overflow-hidden pl-[30px] leading-5 text-ellipsis whitespace-nowrap min-[992px]:max-w-[600px] min-[1200px]:max-w-[800px]"
         >
+            <CustomEmojiImage
+                v-if="product.icon_custom_emoji_id"
+                :emoji-id="product.icon_custom_emoji_id"
+                class="mr-1 inline-block size-5 align-text-bottom"
+            />
             {{ product.name }}
         </div>
     </td>
