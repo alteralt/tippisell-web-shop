@@ -219,11 +219,34 @@
                                             :disabled="payUrl != null"
                                         >
                                             <option
-                                                v-for="paymentSystem in shop.payment_methods"
-                                                :key="paymentSystem"
-                                                :value="paymentSystem"
+                                                v-for="paymentMethod in shop.payment_methods"
+                                                :key="paymentMethod.name"
+                                                :value="paymentMethod.name"
                                             >
-                                                {{ paymentSystem }}
+                                                {{ paymentMethod.label }}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr
+                                    v-for="field in currentPaymentMethod.fields"
+                                    :key="field.name"
+                                >
+                                    <td>
+                                        {{ $t(`payment.fields.${field.name}`) }}
+                                    </td>
+                                    <td>
+                                        <select
+                                            v-model="invoiceData[field.name]"
+                                            class="h-[30px] border border-[#dcdfdf] bg-white p-1.5 leading-[normal] text-black disabled:opacity-70"
+                                            :disabled="payUrl != null"
+                                        >
+                                            <option
+                                                v-for="option in field.options"
+                                                :key="option"
+                                                :value="option"
+                                            >
+                                                {{ option }}
                                             </option>
                                         </select>
                                     </td>
@@ -314,6 +337,8 @@
 </template>
 
 <script setup lang="ts">
+import { FetchError } from "ofetch"
+
 import type { Category, Invoice, Product, Purchase, User } from "~/types"
 
 const shop = useShop()
@@ -386,7 +411,25 @@ const primaryClass =
 const fieldClass =
     "border border-[#dcdfdf] bg-white p-1.5 text-[0.9em] text-black disabled:bg-[rgba(239,239,239,0.3)]"
 const currentProduct = ref<Product | null>(null)
-const payMethod = ref(shop.value.payment_methods[0]!)
+const payMethod = ref(shop.value.payment_methods[0]!.name)
+const currentPaymentMethod = computed(() =>
+    shop.value.payment_methods.find(
+        (paymentMethod) => paymentMethod.name === payMethod.value,
+    )!,
+)
+const invoiceData = ref<Record<string, string>>({})
+watch(
+    currentPaymentMethod,
+    (paymentMethod) => {
+        invoiceData.value = Object.fromEntries(
+            paymentMethod.fields.map((field) => [
+                field.name,
+                field.options[0]!,
+            ]),
+        )
+    },
+    { immediate: true },
+)
 const countGoods = ref<number | string>(0)
 const email = ref("")
 const couponCode = ref("")
@@ -454,33 +497,30 @@ const goToPay = async (event: Event) => {
     const shopUser = await client.getOrCreateUserByEmail(email.value)
     user.value = shopUser
 
-    let response: Invoice | undefined
-    if (payMethod.value === "aaio") {
-        response = await client.createAAIOInvoice(shopUser.id, amount)
-    } else if (payMethod.value.startsWith("crypto_bot")) {
-        response = await client.createCryptoBotInvoice(shopUser.id, amount)
-    } else if (payMethod.value === "crystal_pay") {
-        response = await client.createCrystalPayInvoice(shopUser.id, amount)
+    let response: Invoice
+    try {
+        response = await client.createInvoice(
+            shopUser.id,
+            amount,
+            payMethod.value,
+            invoiceData.value,
+        )
+    } catch (error) {
+        loading.goToPayButton = false
+        if (error instanceof FetchError && error.status === 400) {
+            alert(error.data.message)
+            return
+        }
+        throw error
     }
     loading.goToPayButton = false
-    payUrl.value = response!.url
-    invoiceId.value = response!.invoice_id
+    payUrl.value = response.url
+    invoiceId.value = response.invoice_id
 }
 
 const checkPay = async () => {
     const product = currentProduct.value!
     loading.payButton = true
-
-    let isPaid = true
-    if (payMethod.value === "aaio") {
-        isPaid = await client.checkAAIOInvoice(user.value!.id, invoiceId.value!)
-    }
-
-    if (isPaid === false) {
-        loading.payButton = false
-        alert(t("payment.notFound"))
-        return
-    }
 
     const freshUser = await client.getOrCreateUserByEmail(email.value)
 

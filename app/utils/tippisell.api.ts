@@ -119,31 +119,20 @@ class TippisellClient {
         )
     }
 
-    async createCryptoBotInvoice(userId: number, amount: number) {
+    async createInvoice(
+        userId: number,
+        amount: number,
+        paymentName: string,
+        invoiceData: Record<string, string>,
+    ) {
         return await this.post<Invoice>(
-            `/api/v2/shop/${this.shopId}/create-crypto-bot-invoice`,
-            { user_id: userId, amount: amount },
-        )
-    }
-
-    async createAAIOInvoice(userId: number, amount: number) {
-        return await this.post<Invoice>(
-            `/api/v2/shop/${this.shopId}/create-aaio-invoice`,
-            { user_id: userId, amount: amount },
-        )
-    }
-
-    async checkAAIOInvoice(userId: number, invoiceId: string) {
-        return await this.get<boolean>(
-            `/api/v2/shop/${this.shopId}/check-aaio-invoice`,
-            { user_id: userId, invoice_id: invoiceId },
-        )
-    }
-
-    async createCrystalPayInvoice(userId: number, amount: number) {
-        return await this.post<Invoice>(
-            `/api/v2/shop/${this.shopId}/create-crystal-pay-invoice`,
-            { user_id: userId, amount: amount },
+            `/api/v2/shop/${this.shopId}/invoices`,
+            {
+                user_id: userId,
+                amount: amount,
+                payment_name: paymentName,
+                invoice_data: invoiceData,
+            },
         )
     }
 

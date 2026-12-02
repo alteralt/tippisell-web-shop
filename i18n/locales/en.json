@@ -23,6 +23,9 @@
         "checking": "Checking...",
         "download": "Download file",
         "quantity": "Quantity:",
+        "fields": {
+            "currency": "Coin:"
+        },
         "method": "Payment method",
         "coupon": "Coupon code:",
         "apply": "Apply",

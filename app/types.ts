@@ -10,7 +10,18 @@ export interface Shop {
     is_premium: boolean
     hide_empty_products: boolean
     currency: "rub" | "usd"
-    payment_methods: string[]
+    payment_methods: PaymentMethod[]
+}
+
+export interface PaymentMethodField {
+    name: string
+    options: string[]
+}
+
+export interface PaymentMethod {
+    name: string
+    label: string
+    fields: PaymentMethodField[]
 }
 
 export interface Category {
