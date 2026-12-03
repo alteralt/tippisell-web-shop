@@ -229,7 +229,7 @@
                                     </td>
                                 </tr>
                                 <tr
-                                    v-for="field in currentPaymentMethod.fields"
+                                    v-for="field in currentPaymentMethod?.fields"
                                     :key="field.name"
                                 >
                                     <td>
@@ -319,6 +319,7 @@
                                         (shop.web_shop_rules != null &&
                                             rules == false) ||
                                         validateEmail(email) == false ||
+                                        payMethod === undefined ||
                                         invoiceId !== null
                                     "
                                     :text="$t('payment.goToPay')"
@@ -411,16 +412,19 @@ const primaryClass =
 const fieldClass =
     "border border-[#dcdfdf] bg-white p-1.5 text-[0.9em] text-black disabled:bg-[rgba(239,239,239,0.3)]"
 const currentProduct = ref<Product | null>(null)
-const payMethod = ref(shop.value.payment_methods[0]!.name)
+const payMethod = ref(shop.value.payment_methods[0]?.name)
 const currentPaymentMethod = computed(() =>
     shop.value.payment_methods.find(
         (paymentMethod) => paymentMethod.name === payMethod.value,
-    )!,
+    ),
 )
 const invoiceData = ref<Record<string, string>>({})
 watch(
     currentPaymentMethod,
     (paymentMethod) => {
+        if (paymentMethod === undefined) {
+            return
+        }
         invoiceData.value = Object.fromEntries(
             paymentMethod.fields.map((field) => [
                 field.name,
@@ -502,7 +506,7 @@ const goToPay = async (event: Event) => {
         response = await client.createInvoice(
             shopUser.id,
             amount,
-            payMethod.value,
+            payMethod.value!,
             invoiceData.value,
         )
     } catch (error) {
